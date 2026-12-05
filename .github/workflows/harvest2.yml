@@ -1,0 +1,39 @@
+name: harvest2
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: "archive.org queries separated by |"
+        required: false
+        default: ""
+      pages:
+        description: "extra URLs comma separated"
+        required: false
+        default: ""
+      maxmb:
+        description: "max total MB"
+        required: false
+        default: "400"
+jobs:
+  h2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests
+      - name: run
+        env:
+          QUERIES: ${{ inputs.queries }}
+          PAGES: ${{ inputs.pages }}
+          MAXMB: ${{ inputs.maxmb }}
+        run: python scripts/harvest2.py
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harvest2-out
+          path: out/
+          retention-days: 14

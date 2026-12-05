@@ -1,0 +1,30 @@
+name: harvest
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "URL list, comma separated"
+        required: true
+        default: "https://84000.co/"
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: deps
+        run: pip install requests
+      - name: run
+        env:
+          URLS: ${{ inputs.urls }}
+        run: python scripts/harvest.py
+      - name: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harvest-out
+          path: out/
+          retention-days: 7

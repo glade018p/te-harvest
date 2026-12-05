@@ -4,12 +4,16 @@ on:
     inputs:
       urls:
         description: "URL list, comma separated"
-        required: true
-        default: "https://84000.co/"
+        required: false
+        default: ""
+      list:
+        description: "Repo path to url list file (one per line)"
+        required: false
+        default: ""
 jobs:
   harvest:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,6 +24,7 @@ jobs:
       - name: run
         env:
           URLS: ${{ inputs.urls }}
+          LIST: ${{ inputs.list }}
         run: python scripts/harvest.py
       - name: upload
         if: always()
